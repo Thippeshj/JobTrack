@@ -1,42 +1,226 @@
-# JobTrack — Smart Job Application Tracker
-A MERN career workspace for tracking job applications, interview dates and follow-ups. Users can register, sign in, manage their own applications, search/filter records and view dashboard statistics.
+# JobTrack - Smart Job Application Tracker
+
+JobTrack is a MERN career workspace for registering an account, tracking job applications, managing interview and follow-up dates, filtering opportunities, and reviewing dashboard statistics.
+
+## Features
+
+- User registration and login
+- Password hashing with bcrypt
+- Eight-hour JWT bearer authentication
+- Per-user application ownership and cross-user data isolation
+- Create, read, update, and delete job applications
+- Company and role search
+- Status filtering
+- Dashboard totals and status pipeline
+- Upcoming interview and follow-up activity
+- MongoDB aggregation for dashboard statistics
+- Responsive application table, authentication, and editor views
+- Keyboard-accessible application editor with Escape handling and focus containment
+
+## Technology Stack
+
+| Area | Technology |
+|---|---|
+| Frontend | React 18, Vite |
+| Backend | Node.js, Express |
+| Database | MongoDB, Mongoose |
+| Authentication | JSON Web Tokens, bcryptjs |
+| Security middleware | Helmet, express-rate-limit |
+| API testing | Node.js test runner, Supertest |
 
 ## Architecture
-React/Vite → JSON REST API → Express routes and authentication middleware → Mongoose → MongoDB. JWT bearer tokens expire after eight hours; passwords are hashed with bcrypt. All application queries are scoped to the authenticated user. The frontend stores the session in sessionStorage and uses a Vite proxy for same-origin API requests.
 
-## Setup (Windows / VS Code)
-Install Node.js 22, Git, VS Code and MongoDB Community Server (or use MongoDB Atlas). Open this folder in VS Code. Install Code0 from https://marketplace.visualstudio.com/items?itemName=frigga.code0 and use it for the activities in CODE0_EXPERIENCE.md.
+```text
+React/Vite
+  -> JSON REST API
+  -> Express routes and authentication middleware
+  -> Mongoose
+  -> MongoDB
+```
 
-Terminal 1 (PowerShell):
+Protected application routes verify an HS256 JWT and scope database operations to the authenticated `userId`. Passwords are hashed with bcrypt before storage. The React frontend stores the bearer session in `sessionStorage` and uses the Vite `/api` proxy during local development.
+
+## Folder Structure
+
+```text
+JobTrack/
+|-- client/
+|   |-- src/
+|   |   |-- App.jsx
+|   |   |-- api.js
+|   |   |-- main.jsx
+|   |   `-- style.css
+|   |-- index.html
+|   |-- vite.config.js
+|   `-- package.json
+|-- server/
+|   |-- middleware/
+|   |   `-- auth.js
+|   |-- models/
+|   |   |-- Application.js
+|   |   `-- User.js
+|   |-- routes/
+|   |   |-- applications.js
+|   |   `-- auth.js
+|   |-- tests/
+|   |   `-- api.test.js
+|   |-- app.js
+|   |-- server.js
+|   `-- package.json
+|-- CODE0_EXPERIENCE.md
+|-- TEST_RESULTS.md
+`-- README.md
+```
+
+## Installation
+
+Requirements:
+
+- Node.js 22
+- npm
+- MongoDB Community Server or MongoDB Atlas
+- Git
+
+From the project root:
+
 ```powershell
 cd server
 npm install
 Copy-Item .env.example .env
+```
+
+Configure `server/.env` using placeholders, not production credentials:
+
+```dotenv
+PORT=5000
+MONGO_URI=<dedicated MongoDB connection string>
+JWT_SECRET=<long randomly generated secret>
+```
+
+Generate a local JWT secret without printing or committing its value:
+
+```powershell
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
-Paste the generated value into JWT_SECRET in server/.env. Set MONGO_URI to your running local MongoDB instance or Atlas connection string. Never commit .env. For Atlas, create a database user and allow your own IP in Network Access. Then run `npm run dev`.
 
-Terminal 2 (from project root):
+Start the backend:
+
+```powershell
+npm run dev
+```
+
+In a separate terminal:
+
 ```powershell
 cd client
 npm install
 npm run dev
 ```
-Open the URL Vite prints (normally http://localhost:5173). Register an account and create an application. API health: http://localhost:5000/api/health. If using a different backend port, update client/vite.config.js accordingly.
 
-## API
-POST /api/auth/register, POST /api/auth/login; GET/POST /api/applications; GET/PUT/DELETE /api/applications/:id; GET /api/stats; GET /api/health. Protected routes require Authorization: Bearer TOKEN. Errors use JSON message fields and HTTP status codes.
+Open the Vite URL shown in the terminal. The API health endpoint is `GET http://localhost:5000/api/health`. Never commit `.env` or credentials.
+
+## API Endpoints
+
+| Method | Endpoint | Authentication | Purpose |
+|---|---|---|---|
+| GET | `/api/health` | No | Health status |
+| POST | `/api/auth/register` | No | Create an account |
+| POST | `/api/auth/login` | No | Sign in and return a JWT |
+| GET | `/api/applications` | Bearer token | List the authenticated user's applications |
+| POST | `/api/applications` | Bearer token | Create an application |
+| GET | `/api/applications/:id` | Bearer token | Get one owned application |
+| PUT | `/api/applications/:id` | Bearer token | Update one owned application |
+| DELETE | `/api/applications/:id` | Bearer token | Delete one owned application |
+| GET | `/api/stats` | Bearer token | Return dashboard totals by status |
+
+Protected requests use:
+
+```http
+Authorization: Bearer <token>
+```
+
+API errors use JSON `message` fields and HTTP status codes.
+
+## Environment Variables
+
+| Variable | Purpose |
+|---|---|
+| `PORT` | Express listening port |
+| `MONGO_URI` | MongoDB connection string |
+| `JWT_SECRET` | Secret used to sign and verify JWTs |
+| `TEST_MONGO_URI` | Optional dedicated URI used only for database integration tests |
+
+`TEST_MONGO_URI` should point to an isolated test MongoDB deployment or user with a database name override. The integration test creates and drops a uniquely named `jobtrack_test_*` database. Do not use the production URI or credentials.
 
 ## Testing
-From server: `npm test`. For database integration tests, set `$env:TEST_MONGO_URI='mongodb://127.0.0.1:27017'` before running tests. The integration test creates and drops a uniquely named test database. Use a test-only MongoDB instance or credentials. From client: `npm run build`.
 
-Manual verification: register, reject duplicate registration, log in with wrong password, create a record, edit status and dates, search/filter, refresh to confirm persistence, sign out, register another user and verify isolation, delete a record, resize to mobile width. Record actual outcomes in TEST_RESULTS.md.
+Run backend tests:
 
-## Demonstration
-Before submission, capture actual screenshots of the dashboard, add/edit form and mobile layout; save them in screenshots/ and embed them here using Markdown image links. Alternatively include a short demonstration video link. No screenshots or demo are claimed yet.
+```powershell
+cd server
+npm test
+```
 
-## AI development experience
-See CODE0_EXPERIENCE.md. Complete the activity log with actual Code0 usage, independent checks and results before submission. Initial scaffolding was assisted by ChatGPT; Code0 activities must be performed and verified separately.
+Run frontend build verification:
 
-## Limitations
-Single-user workspace per account; no email notifications, password reset, or automated job scraping. Dates are day-level, not time-of-day. Session storage is accessible to JavaScript; a production deployment should consider HttpOnly cookies and CSRF protection. Dashboard uses client-side filtering suitable for small datasets. Local development is configured; production hosting requires a same-origin reverse proxy or appropriate API configuration and HTTPS.
+```powershell
+cd client
+npm run build
+```
+
+Current actual result:
+
+- 7 tests total
+- 6 passed
+- 0 failed
+- 1 skipped
+- The skipped test is the MongoDB integration test because `TEST_MONGO_URI` was unavailable
+- Frontend production build passed
+
+For a dedicated MongoDB instance, set a test-only variable in the shell rather than placing it in application `.env`:
+
+```powershell
+$env:TEST_MONGO_URI='mongodb://127.0.0.1:27017'
+npm test
+Remove-Item Env:TEST_MONGO_URI
+```
+
+Use an isolated database, least-privilege test credentials, and TLS for a remote test deployment. The test adds a `dbName` option and drops only the uniquely named test database.
+
+## Dependency Audit Status
+
+The frontend `npm audit --omit=dev` result reported zero vulnerabilities.
+
+The backend audit reported unresolved MongoDB/Mongoose dependency-chain findings:
+
+- MongoDB driver advisory GHSA-qmhq-mh7j-xr7c: SRV validation and DNS redirection risk
+- MongoDB driver advisory GHSA-77w5-j825-v4qm: timeout response exposure risk
+- MongoDB driver advisory GHSA-c5cf-gf4q-92vj: OIDC `ENVIRONMENT` confusion risk
+- The audit summarized 2 critical severity vulnerability entries
+- The available forced fix would install Mongoose 9.13.6, a breaking major upgrade
+
+No forced major upgrade or production dependency change was applied. Review Mongoose 9 migration behavior and Node.js compatibility before updating. Do not expose or replace the configured MongoDB URI without deployment validation.
+
+## Known Limitations
+
+- Session storage is readable by JavaScript; cookie-based HttpOnly authentication would reduce XSS exposure
+- Application filtering currently happens in the browser and is suitable for small datasets
+- The application has no pagination or server-side search
+- No password reset or email verification flow is implemented
+- No refresh-token rotation or immediate JWT revocation flow is implemented
+- In-memory rate limiting is not shared across multiple server instances
+- Dates are day-level values rather than times
+- The MongoDB integration test may be skipped unless a dedicated test URI is available
+- Demo screenshots were not recorded in this repository
+
+## Future Improvements
+
+- Add server-side pagination and filtering
+- Add refresh tokens or shorter-lived HttpOnly cookies with CSRF protection
+- Add password reset and email verification
+- Configure distributed rate limiting for production
+- Add React component and end-to-end browser tests
+- Add CI coverage for the dedicated MongoDB integration test
+- Review and test Mongoose 9 migration after compatibility analysis
+- Add centralized API validation and structured logging
+- Add production readiness, monitoring, and database backup procedures
