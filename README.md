@@ -201,6 +201,56 @@ The backend audit reported unresolved MongoDB/Mongoose dependency-chain findings
 
 No forced major upgrade or production dependency change was applied. Review Mongoose 9 migration behavior and Node.js compatibility before updating. Do not expose or replace the configured MongoDB URI without deployment validation.
 
+## Application Screenshots
+
+### Sign-In
+
+The sign-in screen provides account access through the existing JWT authentication flow.
+
+![JobTrack sign-in screen](screenshots/01-login.png)
+
+### Registration
+
+The registration form creates a personal career workspace account.
+
+![JobTrack registration screen](screenshots/02-register.png)
+
+### Dashboard
+
+The dashboard summarizes application totals, status counts, the application pipeline, and upcoming activity.
+
+![JobTrack dashboard](screenshots/03-dashboard.png)
+
+### Add Application
+
+The add form captures company, role, location, job type, status, dates, job URL, and notes.
+
+![Adding a new JobTrack application](screenshots/04-add-application.png)
+
+### Edit Application
+
+The edit form updates an existing application while preserving the same application fields and UI flow.
+
+![Editing a JobTrack application](screenshots/05-edit-application.png)
+
+### Search and Status Filter
+
+Search and status controls filter the application list without changing the API-backed record set.
+
+![JobTrack search and status filtering](screenshots/06-search-filter.png)
+
+### Mobile View
+
+The responsive layout presents the dashboard and application records on smaller screens.
+
+![JobTrack mobile view](screenshots/07-mobile-view.png)
+
+### Test Results
+
+The test evidence records the backend Node test runner output for the assessment submission.
+
+![JobTrack test results](screenshots/08-test-results.png)
+
 ## Known Limitations
 
 - Session storage is readable by JavaScript; cookie-based HttpOnly authentication would reduce XSS exposure
@@ -211,7 +261,6 @@ No forced major upgrade or production dependency change was applied. Review Mong
 - In-memory rate limiting is not shared across multiple server instances
 - Dates are day-level values rather than times
 - The MongoDB integration test may be skipped unless a dedicated test URI is available
-- Demo screenshots were not recorded in this repository
 
 ## Future Improvements
 
